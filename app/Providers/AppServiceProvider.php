@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
-        // شكل أزرار الصفحات بتنسيق Bootstrap 5
+        // Bootstrap 5
         Paginator::useBootstrapFive();
     }
 }

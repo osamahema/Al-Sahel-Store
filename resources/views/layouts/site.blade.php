@@ -15,12 +15,12 @@
 
     <style>
         :root {
-            --primary: #087fa5;
-            --primary-dark: #075b78;
-            --secondary: #43b9d6;
-            --light-blue: #eaf7fb;
-            --text: #183747;
-            --muted: #758895;
+            --primary: #744b34;
+            --primary-dark: #553726;
+            --secondary: #c08c59;
+            --light-blue: #f8f2ed;
+            --text: #40291d;
+            --muted: #958575;
             --white: #ffffff;
         }
 
@@ -29,7 +29,7 @@
         body {
             margin: 0;
             font-family: 'Tajawal', sans-serif;
-            background: #f5f9fc;
+            background: #fbf9f6;
             color: var(--text);
             font-size: 16px;
         }
@@ -38,7 +38,7 @@
 
         .main-navbar {
             background: rgba(255,255,255,.97);
-            box-shadow: 0 3px 22px rgba(20,70,90,.07);
+            box-shadow: 0 3px 22px rgba(74,48,33,.07);
             padding: 13px 0;
         }
 
@@ -63,7 +63,7 @@
         .navbar-nav { gap: 9px; }
 
         .navbar-nav .nav-link {
-            color: #425968;
+            color: #654e40;
             font-weight: 600;
             padding: 10px 15px !important;
             border-radius: 9px;
@@ -100,18 +100,18 @@
             justify-content: center;
             padding: 35px 15px;
             background:
-                radial-gradient(circle at 15% 20%, #d8f3fa 0, transparent 30%),
-                radial-gradient(circle at 85% 80%, #e0f2f8 0, transparent 30%);
+                radial-gradient(circle at 15% 20%, #f3e9df 0, transparent 30%),
+                radial-gradient(circle at 85% 80%, #f5ece3 0, transparent 30%);
         }
 
         .auth-card {
             width: 100%;
             max-width: 490px;
             background: white;
-            border: 1px solid #e8f0f4;
+            border: 1px solid #f4eee8;
             border-radius: 23px;
             padding: 42px;
-            box-shadow: 0 18px 55px rgba(25,85,110,.10);
+            box-shadow: 0 18px 55px rgba(90,59,41,.10);
         }
 
         .auth-icon {
@@ -144,23 +144,23 @@
 
         .form-label {
             font-weight: 700;
-            color: #294a5a;
+            color: #573928;
             margin-bottom: 9px;
         }
 
         .form-control {
-            border: 1px solid #dce7ec;
+            border: 1px solid #ece4dc;
             border-radius: 11px;
             min-height: 49px;
             padding: 11px 15px;
             font-family: 'Tajawal', sans-serif;
             font-size: 16px;
-            background: #fbfdfe;
+            background: #fefcfb;
         }
 
         .form-control:focus {
             border-color: var(--secondary);
-            box-shadow: 0 0 0 4px rgba(67,185,214,.13);
+            box-shadow: 0 0 0 4px rgba(192,140,89,.13);
             background: white;
         }
 
@@ -169,7 +169,7 @@
             border: 0;
             border-radius: 11px;
             padding: 13px;
-            background: linear-gradient(135deg, #0788b0, #075f82);
+            background: linear-gradient(135deg, #7a5037, #5c3c29);
             color: white;
             font-family: 'Tajawal', sans-serif;
             font-size: 18px;
@@ -179,7 +179,7 @@
 
         .auth-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(7,127,165,.2);
+            box-shadow: 0 8px 20px rgba(115,75,52,.2);
         }
 
         .auth-link {
@@ -195,8 +195,8 @@
         }
 
         .main-footer {
-            background: #073f57;
-            color: #dcecf2;
+            background: #3f291c;
+            color: #f2e7dc;
             padding: 27px 0;
             text-align: center;
         }
@@ -211,6 +211,12 @@
     </style>
 
     @stack('styles')
+    <style>
+        .btn-primary { --bs-btn-bg: #5d4037; --bs-btn-border-color: #5d4037; --bs-btn-hover-bg: #4a322b; --bs-btn-hover-border-color: #4a322b; --bs-btn-active-bg: #4a322b; --bs-btn-active-border-color: #4a322b; }
+        .form-control:focus, .form-select:focus { border-color: #bc9a7c; box-shadow: 0 0 0 .25rem rgba(111,78,55,.2); }
+        .page-link { color: #5d4037; }
+        .active > .page-link { background-color: #5d4037; border-color: #5d4037; }
+    </style>
 </head>
 
 <body>
@@ -249,15 +255,14 @@
                         <a class="nav-link" href="{{ route('login') }}">تسجيل الدخول</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link nav-register" href="{{ route('register') }}">إنشاء حساب</a>
-                    </li>
                 @else
+                    @if (auth()->user()->is_admin)
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                        <a class="nav-link" href="{{ route('filament.admin.pages.dashboard') }}">
                             لوحة التحكم
                         </a>
                     </li>
+                    @endif
 
                     <li class="nav-item">
                         <form action="{{ route('logout') }}" method="POST">

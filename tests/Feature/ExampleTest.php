@@ -2,10 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Categories\Pages\ManageCategories;
+use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Testing\TestAction;
+use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -19,6 +29,7 @@ class ExampleTest extends TestCase
         $second = Category::create(['name' => 'Second category']);
         $one = Product::create(['name' => 'First item', 'category_id' => $first->id, 'user_id' => $user->id, 'quantity' => 3, 'price' => 20]);
         Product::create(['name' => 'Second item', 'category_id' => $second->id, 'user_id' => $user->id, 'quantity' => 2, 'price' => 10]);
+
         $this->get('/')->assertOk()->assertSee('First item')->assertSee('Second item');
         $this->get('/products?category_id='.$first->id)->assertOk()->assertSee('First item')->assertDontSee('Second item');
         $this->get('/categories')->assertOk()->assertSee('First category');
@@ -26,54 +37,96 @@ class ExampleTest extends TestCase
         $this->get('/product/'.$one->id)->assertOk()->assertSee('First item');
     }
 
-    public function test_registration_login_and_logout(): void
+    public function test_only_admin_can_access_the_panel(): void
     {
-        $this->get('/admin')->assertRedirect('/login');
-        $this->get('/register')->assertOk();
-        $this->get('/login')->assertOk();
-        $this->post('/register', [
-            'name' => 'Test Student', 'email' => 'student@example.test',
-            'password' => 'StrongTest123', 'password_confirmation' => 'StrongTest123',
-        ])->assertRedirect('/admin');
-        $this->assertAuthenticated();
-        $this->get('/admin')->assertOk();
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/login')->assertRedirect('/admin/login');
+        $this->get('/register')->assertNotFound();
+        $this->get('/admin/register')->assertNotFound();
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/admin')->assertForbidden();
         $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();
-        $this->post('/login', [
-            'email' => 'student@example.test', 'password' => 'StrongTest123',
-        ])->assertRedirect('/admin');
-        $this->assertAuthenticated();
+
+        Livewire::test(Login::class)
+            ->fillForm(['email' => $user->email, 'password' => 'password'])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email']);
+        $this->assertGuest();
     }
 
-    public function test_category_and_product_crud_and_ownership(): void
+    public function test_seeded_admin_can_log_in(): void
     {
-        $user = User::factory()->create();
-        $other = User::factory()->create();
+        config(['admin.email' => 'boss@example.test', 'admin.password' => 'StrongTest123']);
+        $this->seed();
+
+        Livewire::test(Login::class)
+            ->fillForm(['email' => 'boss@example.test', 'password' => 'StrongTest123'])
+            ->call('authenticate')
+            ->assertHasNoFormErrors();
+        $this->assertAuthenticated();
+        $this->get('/admin')->assertOk();
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create()->forceFill(['is_admin' => true]);
+    }
+
+    public function test_category_crud_and_delete_protection(): void
+    {
+        $user = $this->admin();
         $this->actingAs($user);
-        $this->get('/admin/categories/create')->assertOk();
-        $this->post('/admin/categories', ['name' => 'Tools'])->assertRedirect('/admin/categories');
+
+        Livewire::test(ManageCategories::class)
+            ->callAction(CreateAction::class, ['name' => 'Tools'])
+            ->assertHasNoFormErrors();
         $category = Category::where('name', 'Tools')->firstOrFail();
-        $this->get('/admin/categories/'.$category->id.'/edit')->assertOk();
-        $this->put('/admin/categories/'.$category->id, ['name' => 'New tools'])->assertRedirect('/admin/categories');
+
+        Livewire::test(ManageCategories::class)
+            ->callAction(TestAction::make(EditAction::class)->table($category), ['name' => 'New tools'])
+            ->assertHasNoFormErrors();
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'New tools']);
-        $this->get('/admin/products/create')->assertOk();
-        $data = ['name' => 'Hammer', 'category_id' => $category->id, 'quantity' => 2, 'price' => 15, 'description' => 'Example'];
-        $this->post('/admin/products', $data)->assertRedirect('/admin/products');
-        $product = Product::where('name', 'Hammer')->firstOrFail();
-        $this->assertSame($user->id, $product->user_id);
-        $this->get('/admin/products')->assertOk()->assertSee('Hammer');
-        $this->get('/admin/products/'.$product->id.'/edit')->assertOk();
-        $this->put('/admin/products/'.$product->id, array_merge($data,['quantity' => 5]))->assertRedirect('/admin/products');
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'quantity' => 5]);
-        $this->delete('/admin/categories/'.$category->id)->assertSessionHas('error');
+
+        $product = Product::create(['name' => 'Hammer', 'category_id' => $category->id, 'user_id' => $user->id, 'quantity' => 1, 'price' => 5]);
+        Livewire::test(ManageCategories::class)
+            ->callAction(TestAction::make(DeleteAction::class)->table($category));
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
-        $this->actingAs($other)->get('/admin/products')->assertOk()->assertDontSee('Hammer');
-        $this->get('/admin/products/'.$product->id.'/edit')->assertNotFound();
-        $this->put('/admin/products/'.$product->id, $data)->assertNotFound();
-        $this->delete('/admin/products/'.$product->id)->assertNotFound();
-        $this->actingAs($user)->delete('/admin/products/'.$product->id)->assertRedirect('/admin/products');
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
-        $this->delete('/admin/categories/'.$category->id)->assertRedirect('/admin/categories');
+
+        $product->delete();
+        Livewire::test(ManageCategories::class)
+            ->callAction(TestAction::make(DeleteAction::class)->table($category));
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    }
+
+    public function test_admin_product_crud(): void
+    {
+        $user = $this->admin();
+        $category = Category::create(['name' => 'Tools']);
+        $this->actingAs($user);
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm(['name' => 'Hammer', 'category_id' => $category->id, 'quantity' => 2, 'price' => 15])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $product = Product::where('name', 'Hammer')->firstOrFail();
+        $this->assertSame($user->id, (int) $product->user_id);
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm(['name' => '', 'quantity' => -1, 'price' => -1])
+            ->call('create')
+            ->assertHasFormErrors(['name', 'category_id', 'quantity', 'price']);
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['quantity' => 5])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'quantity' => 5]);
+
+        Livewire::test(ListProducts::class)
+            ->assertCanSeeTableRecords([$product])
+            ->callAction(TestAction::make(DeleteAction::class)->table($product));
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }
 }

@@ -1,10 +1,10 @@
 :root {
-    --sky: #36b9e9;
-    --sky-dark: #159acb;
-    --navy: #12354b;
-    --light: #f4fbff;
-    --text: #243746;
-    --muted: #8295a3;
+    --sky: #c2905d;
+    --sky-dark: #966243;
+    --navy: #3e291c;
+    --light: #fcfaf7;
+    --text: #442f23;
+    --muted: #a39282;
     --white: #ffffff;
 }
 
@@ -25,7 +25,7 @@ a {
 
 .main-header {
     background: rgba(255,255,255,.97);
-    box-shadow: 0 5px 25px rgba(20,80,110,.07);
+    box-shadow: 0 5px 25px rgba(87,57,39,.07);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -84,7 +84,7 @@ a {
     font-family: 'Poppins', sans-serif;
     font-weight: 800;
     font-size: 19px;
-    box-shadow: 0 7px 18px rgba(54,185,233,.25);
+    box-shadow: 0 7px 18px rgba(194,144,93,.25);
 }
 
 .brand strong {
@@ -103,7 +103,7 @@ a {
 
 .hero {
     background:
-        linear-gradient(90deg, rgba(8,39,58,.82), rgba(8,65,91,.65)),
+        linear-gradient(90deg, rgba(44,29,20,.82), rgba(66,43,30,.65)),
         url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85');
     background-size: cover;
     background-position: center;
@@ -120,7 +120,7 @@ a {
 
 .hero-label {
     display: inline-block;
-    background: rgba(54,185,233,.2);
+    background: rgba(194,144,93,.2);
     border: 1px solid rgba(255,255,255,.35);
     padding: 9px 18px;
     border-radius: 30px;
@@ -136,11 +136,11 @@ a {
 }
 
 .hero h1 span {
-    color: #69d4ff;
+    color: #d6b492;
 }
 
 .hero p {
-    color: #e1f5ff;
+    color: #f7f0e9;
     font-size: 17px;
     line-height: 2;
     max-width: 600px;
@@ -201,15 +201,15 @@ a {
     padding: 35px;
     text-align: center;
     color: var(--navy);
-    border: 1px solid #e9f4f9;
-    box-shadow: 0 12px 35px rgba(18,53,75,.07);
+    border: 1px solid #f7f1eb;
+    box-shadow: 0 12px 35px rgba(62,41,28,.07);
     transition: .3s;
     height: 100%;
 }
 
 .category-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 20px 45px rgba(18,53,75,.13);
+    box-shadow: 0 20px 45px rgba(62,41,28,.13);
     border-color: var(--sky);
     color: var(--sky-dark);
 }
@@ -221,7 +221,7 @@ a {
     display: grid;
     place-items: center;
     border-radius: 25px;
-    background: #eaf9ff;
+    background: #f9f4f0;
     color: var(--sky-dark);
     font-size: 35px;
 }
@@ -244,7 +244,7 @@ a {
 
 .category-count {
     display: inline-block;
-    background: #eaf9ff;
+    background: #f9f4f0;
     padding: 7px 15px;
     border-radius: 30px;
     color: var(--sky-dark);
@@ -258,28 +258,28 @@ a {
     background: white;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 10px 35px rgba(18,53,75,.08);
+    box-shadow: 0 10px 35px rgba(62,41,28,.08);
     height: 100%;
     transition: .3s;
 }
 
 .product-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 18px 40px rgba(18,53,75,.13);
+    box-shadow: 0 18px 40px rgba(62,41,28,.13);
 }
 
 .product-image {
     height: 230px;
     width: 100%;
     object-fit: cover;
-    background: #eaf5fa;
+    background: #f8f2ec;
 }
 
 .product-placeholder {
     height: 230px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #dff6ff, #bceaff);
+    background: linear-gradient(135deg, #f6efe8, #eddece);
     color: var(--sky-dark);
     font-size: 45px;
 }
@@ -310,7 +310,7 @@ a {
 .product-meta {
     display: flex;
     justify-content: space-between;
-    border-top: 1px solid #edf2f5;
+    border-top: 1px solid #f5f1ed;
     padding-top: 14px;
     margin-top: 15px;
     color: var(--muted);
@@ -318,7 +318,7 @@ a {
 }
 
 .page-banner {
-    background: linear-gradient(120deg, #12354b, #159acb);
+    background: linear-gradient(120deg, #3e291c, #966243);
     padding: 65px 0;
     color: white;
 }
@@ -329,14 +329,14 @@ a {
 }
 
 .page-banner p {
-    color: #d9f4ff;
+    color: #f5ece3;
 }
 
 .detail-box {
     background: white;
     border-radius: 22px;
     padding: 30px;
-    box-shadow: 0 10px 35px rgba(18,53,75,.08);
+    box-shadow: 0 10px 35px rgba(62,41,28,.08);
 }
 
 .detail-image {
@@ -344,11 +344,11 @@ a {
     max-height: 480px;
     object-fit: cover;
     border-radius: 20px;
-    background: #eaf5fa;
+    background: #f8f2ec;
 }
 
 .main-footer {
-    background: #102e42;
+    background: #372419;
     color: white;
     padding: 55px 0;
 }
@@ -367,17 +367,17 @@ a {
 
 .main-footer p,
 .main-footer small {
-    color: #b7cbd7;
+    color: #d7c7b7;
 }
 
 .main-footer a {
     display: block;
-    color: #d8eaf2;
+    color: #f1e5d9;
     margin: 8px 0;
 }
 
 .main-footer a:hover {
-    color: #69d4ff;
+    color: #d6b492;
 }
 
 .empty-state {
